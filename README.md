@@ -1,3 +1,5 @@
+<img align="right" src="https://images.luminyra.dev/luminyra/github/mint/logo.webp?v=1" alt="A brass certificate press with a mint-green handle." width="96" height="96">
+
 # mint
 
 mint manages the TLS certificates of Go servers and clients: it loads them, picks the right one for each handshake, and picks up renewed files without a restart. It builds `*tls.Config` values for TLS and mutual TLS whose certificates and certificate authorities can change while connections keep arriving.
@@ -8,6 +10,8 @@ mint manages the TLS certificates of Go servers and clients: it loads them, pick
 - **Expiry in view.** List what is loaded with its `NotAfter`, and get a warning before a certificate expires.
 - **Certificates for tests.** An in-memory certificate authority, so local runs and tests need no `openssl`.
 - **Plain Go.** Standard library only, ordinary `crypto/tls` types, and picking a certificate takes no lock and, for one certificate per name, allocates nothing.
+
+<p align="center"><img src="https://images.luminyra.dev/luminyra/github/mint/cover.webp?v=1" alt="A certificate with a gold rosette and teal ribbons rests under a brass press." width="640"></p>
 
 ## Contents
 
@@ -126,6 +130,8 @@ cfg, err := mint.ServerTLS(mint.ServerOptions{Certificates: store})
 A certificate file holds the leaf first, then its intermediates.
 
 ### Reload renewed certificates
+
+<p align="center"><a href="https://images.luminyra.dev/luminyra/github/mint/demo.webp?v=1"><img src="https://images.luminyra.dev/luminyra/github/mint/demo.webp?v=1" alt="mint watches PEM files, checks that the new certificate and key match and serves the certificate on the next TLS handshake." width="760"></a></p>
 
 `Run` blocks and watches the files until its context ends. It fits [srv](https://github.com/luminyra/srv) as a worker; each `Store` and `Bundle` runs its own:
 
