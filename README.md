@@ -1,4 +1,4 @@
-<img align="right" src="https://images.luminyra.dev/luminyra/github/mint/logo-v4.webp" alt="Two mint leaves." width="96" height="96">
+<img align="right" src="https://images.luminyra.dev/luminyra/github/mint/logo-v5.webp" alt="Two hands shaking beneath a certificate." width="96" height="96">
 
 # mint
 
