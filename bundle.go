@@ -14,24 +14,24 @@ import (
 // File, Files and Source together.
 type BundleConfig struct {
 	// File is a PEM file of one or more certificates.
-	File string `json:"ca_file" yaml:"ca_file" env:"CA_FILE" usage:"PEM certificate authorities"`
+	File string `json:"ca_file" toml:"ca_file" env:"CA_FILE" usage:"PEM certificate authorities"`
 	// Files names further PEM files.
-	Files []string `json:"ca_files" yaml:"ca_files" env:"CA_FILES"`
+	Files []string `json:"ca_files" toml:"ca_files" env:"CA_FILES"`
 	// Source returns PEM certificates held in memory. It is called at every
 	// load, as Config.Source is.
-	Source func() ([]byte, error) `json:"-" yaml:"-" env:"-"`
+	Source func() ([]byte, error) `json:"-" toml:"-" env:"-"`
 	// SystemRoots adds the bundle to the system's roots instead of replacing
 	// them. Use it for clients only: with it, a server would accept client
 	// certificates from any public authority.
-	SystemRoots bool `json:"system_roots" yaml:"system_roots" env:"SYSTEM_ROOTS"`
+	SystemRoots bool `json:"system_roots" toml:"system_roots" env:"SYSTEM_ROOTS"`
 
 	// Interval, ExpiryWarning, OnReload, OnExpiring and Logger are as in
 	// Config.
-	Interval      time.Duration     `json:"reload_interval" yaml:"reload_interval" env:"RELOAD_INTERVAL" default:"10s"`
-	ExpiryWarning time.Duration     `json:"expiry_warning" yaml:"expiry_warning" env:"EXPIRY_WARNING" default:"720h"`
-	OnReload      func(error)       `json:"-" yaml:"-" env:"-"`
-	OnExpiring    func(Certificate) `json:"-" yaml:"-" env:"-"`
-	Logger        *slog.Logger      `json:"-" yaml:"-" env:"-"`
+	Interval      time.Duration     `json:"reload_interval" toml:"reload_interval" env:"RELOAD_INTERVAL" default:"10s"`
+	ExpiryWarning time.Duration     `json:"expiry_warning" toml:"expiry_warning" env:"EXPIRY_WARNING" default:"720h"`
+	OnReload      func(error)       `json:"-" toml:"-" env:"-"`
+	OnExpiring    func(Certificate) `json:"-" toml:"-" env:"-"`
+	Logger        *slog.Logger      `json:"-" toml:"-" env:"-"`
 }
 
 // Validate reports settings that cannot work. A zero BundleConfig is valid;

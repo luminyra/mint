@@ -220,19 +220,20 @@ Each certificate is reported when it is loaded and then once a day while `Run` r
 
 ```go
 type Config struct {
-	TLS      mint.Config       `yaml:"tls" env:"TLS"`             // APP_TLS_CERT_FILE, APP_TLS_KEY_FILE
-	ClientCA mint.BundleConfig `yaml:"client_ca" env:"CLIENT"`    // APP_CLIENT_CA_FILE
+	TLS      mint.Config       `toml:"tls" env:"TLS"`             // APP_TLS_CERT_FILE, APP_TLS_KEY_FILE
+	ClientCA mint.BundleConfig `toml:"client_ca" env:"CLIENT"`    // APP_CLIENT_CA_FILE
 }
 ```
 
-```yaml
-tls:
-  cert_file: /etc/tls/tls.crt
-  key_file: /etc/tls/tls.key
-  certificates:
-    - cert_file: /etc/tls/shop/tls.crt
-      key_file: /etc/tls/shop/tls.key
-  reload_interval: 10s
+```toml
+[tls]
+cert_file = "/etc/tls/tls.crt"
+key_file = "/etc/tls/tls.key"
+reload_interval = "10s"
+
+[[tls.certificates]]
+cert_file = "/etc/tls/shop/tls.crt"
+key_file = "/etc/tls/shop/tls.key"
 ```
 
 A section left empty passes `Validate`, so TLS can be optional; `New` and `NewBundle` reject it.

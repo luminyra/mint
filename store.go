@@ -14,9 +14,9 @@ import (
 // Files names the PEM files of one certificate and its private key.
 type Files struct {
 	// CertFile holds the certificate, followed by its intermediates.
-	CertFile string `json:"cert_file" yaml:"cert_file"`
+	CertFile string `json:"cert_file" toml:"cert_file"`
 	// KeyFile holds the private key.
-	KeyFile string `json:"key_file" yaml:"key_file"`
+	KeyFile string `json:"key_file" toml:"key_file"`
 }
 
 // KeyPair is one certificate chain and its private key, both PEM encoded.
@@ -29,30 +29,30 @@ type KeyPair struct {
 // KeyFile, then Certificates, then Source; the first one is the default.
 type Config struct {
 	// CertFile and KeyFile name one pair. Set both or neither.
-	CertFile string `json:"cert_file" yaml:"cert_file" env:"CERT_FILE" usage:"PEM certificate chain"`
-	KeyFile  string `json:"key_file" yaml:"key_file" env:"KEY_FILE" usage:"PEM private key"`
+	CertFile string `json:"cert_file" toml:"cert_file" env:"CERT_FILE" usage:"PEM certificate chain"`
+	KeyFile  string `json:"key_file" toml:"key_file" env:"KEY_FILE" usage:"PEM private key"`
 	// Certificates names further pairs.
-	Certificates []Files `json:"certificates" yaml:"certificates"`
+	Certificates []Files `json:"certificates" toml:"certificates"`
 	// Source returns pairs held in memory. It is called at every load, so it
 	// can return different pairs over time. It must be safe to call from the
 	// goroutine running Run and from callers of Reload, one at a time.
-	Source func() ([]KeyPair, error) `json:"-" yaml:"-" env:"-"`
+	Source func() ([]KeyPair, error) `json:"-" toml:"-" env:"-"`
 
 	// Interval is how often Run looks for changes. Zero means 10 seconds.
-	Interval time.Duration `json:"reload_interval" yaml:"reload_interval" env:"RELOAD_INTERVAL" default:"10s"`
+	Interval time.Duration `json:"reload_interval" toml:"reload_interval" env:"RELOAD_INTERVAL" default:"10s"`
 	// ExpiryWarning is how long before expiry a certificate is reported.
 	// Zero means 30 days; a negative value turns the warnings off.
-	ExpiryWarning time.Duration `json:"expiry_warning" yaml:"expiry_warning" env:"EXPIRY_WARNING" default:"720h"`
+	ExpiryWarning time.Duration `json:"expiry_warning" toml:"expiry_warning" env:"EXPIRY_WARNING" default:"720h"`
 
 	// OnReload is called by Run after it loads changed material: with nil
 	// when the new set is in use, or with the reason it was rejected. When
 	// nil, the outcome is logged.
-	OnReload func(error) `json:"-" yaml:"-" env:"-"`
+	OnReload func(error) `json:"-" toml:"-" env:"-"`
 	// OnExpiring is called for each certificate within ExpiryWarning of
 	// expiry, or past it, at most once a day. When nil, a warning is logged.
-	OnExpiring func(Certificate) `json:"-" yaml:"-" env:"-"`
+	OnExpiring func(Certificate) `json:"-" toml:"-" env:"-"`
 	// Logger receives what the nil callbacks would. Nil means slog.Default.
-	Logger *slog.Logger `json:"-" yaml:"-" env:"-"`
+	Logger *slog.Logger `json:"-" toml:"-" env:"-"`
 }
 
 // Validate reports settings that cannot work. A zero Config is valid, so that
