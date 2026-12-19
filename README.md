@@ -136,7 +136,7 @@ A certificate file holds the leaf first, then its intermediates.
 `Run` blocks and watches the files until its context ends. It fits [srv](https://github.com/luminyra/srv) as a worker; each `Store` and `Bundle` runs its own:
 
 ```go
-app := srv.New(
+app.Add(
 	srv.Worker("certificates", store.Run),
 	srv.Worker("client-cas", clientCAs.Run),
 )
