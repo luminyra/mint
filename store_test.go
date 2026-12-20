@@ -419,3 +419,72 @@ func TestIssueErrors(t *testing.T) {
 		t.Error("String")
 	}
 }
+
+// A pair read across an update, a new certificate with the old key, is read
+// again rather than reported as a failure.
+func TestLoadRereadsTornPair(t *testing.T) {
+	reads := [][][]byte{{[]byte("new"), []byte("old")}, {[]byte("new"), []byte("new")}}
+	var w watcher[string]
+	w.init(0, -1, nil)
+	w.read = func() ([][]byte, error) {
+		blobs := reads[0]
+		if len(reads) > 1 {
+			reads = reads[1:]
+		}
+		return blobs, nil
+	}
+	w.parse = func(blobs [][]byte) (string, []Certificate, error) {
+		if string(blobs[0]) != string(blobs[1]) {
+			return "", nil, errors.New("private key does not match")
+		}
+		return string(blobs[0]), nil, nil
+	}
+	if changed, err := w.load(false); !changed || err != nil {
+		t.Fatal(changed, err)
+	}
+	if got := w.current.Load().value; got != "new" {
+		t.Fatalf("value = %q, want new", got)
+	}
+	if changed, err := w.load(false); changed || err != nil {
+		t.Fatal("unchanged material reloaded:", changed, err)
+	}
+}
+
+// A certificate that expires while the files stay the same loses its
+// preference to an unexpired one for the same name.
+func TestExpiredCertificateLosesPreference(t *testing.T) {
+	ca := newAuthority(t, "CA")
+	soon := issue(t, ca, Leaf{CommonName: "soon", Hosts: []string{"a.test"}, TTL: time.Hour})
+	later := issue(t, ca, Leaf{CommonName: "later", Hosts: []string{"a.test"}, TTL: 48 * time.Hour})
+	s := storeOf(t, soon, later)
+	hello := &tls.ClientHelloInfo{ServerName: "a.test"}
+	if c, _ := s.GetCertificate(hello); c.Leaf.Subject.CommonName != "soon" {
+		t.Fatalf("before expiry got %q, want soon", c.Leaf.Subject.CommonName)
+	}
+	s.w.now = func() time.Time { return time.Now().Add(2 * time.Hour) }
+	s.w.checkExpiry()
+	if c, _ := s.GetCertificate(hello); c.Leaf.Subject.CommonName != "later" {
+		t.Fatalf("after expiry got %q, want later", c.Leaf.Subject.CommonName)
+	}
+}
+
+// A read that fails once, as an open racing a link swap can, is retried.
+func TestLoadRetriesFailedRead(t *testing.T) {
+	failures := 1
+	var w watcher[string]
+	w.init(0, -1, nil)
+	w.read = func() ([][]byte, error) {
+		if failures > 0 {
+			failures--
+			return nil, errors.New("invalid argument")
+		}
+		return [][]byte{[]byte("ok")}, nil
+	}
+	w.parse = func(blobs [][]byte) (string, []Certificate, error) { return string(blobs[0]), nil, nil }
+	if _, err := w.load(false); err != nil {
+		t.Fatal(err)
+	}
+	if got := w.current.Load().value; got != "ok" {
+		t.Fatalf("value = %q, want ok", got)
+	}
+}

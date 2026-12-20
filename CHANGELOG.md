@@ -6,6 +6,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-20
+
+Released as `v0.2.1`.
+
+### Fixed
+
+- A certificate and key read on either side of an update, such as the Kubernetes `..data` swap, no longer report a false reload failure: a set that fails to parse is read once more and, if the content changed, the new content is parsed instead. A read that fails, as an open racing the link swap can on macOS, is also retried once before it is reported.
+- A certificate that expires while its files stay unchanged now loses its preference to an unexpired certificate for the same name: `Run` and `Reload` rebuild the selection index once a loaded certificate has expired since it was parsed.
+
 ## [0.2.0] - 2026-12-16
 
 Released as `v0.2.0`.
